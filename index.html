@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Roles</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;font-size:13px;background:#f0f2f5;color:#111;}
+header{background:#1e3a5f;color:#fff;padding:0 20px;height:46px;display:flex;align-items:center;}
+header h1{font-size:15px;font-weight:600;}
+.bar{background:#fff;border-bottom:1px solid #dde0e6;padding:8px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+input[type=text]{font:inherit;height:30px;padding:0 8px;width:170px;border:1px solid #ccc;border-radius:4px;background:#fafafa;outline:none;}
+input[type=text]:focus{border-color:#2563eb;background:#fff;}
+.sep{width:1px;height:22px;background:#ddd;}
+.btn{font:inherit;height:30px;padding:0 14px;border-radius:4px;cursor:pointer;border:1px solid;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;}
+.bp{background:#2563eb;color:#fff;border-color:#1d4ed8;}.bp:hover{background:#1d4ed8;}
+.bg{background:#fff;color:#444;border-color:#ccc;}.bg:hover{background:#f4f4f4;}
+.ba{background:#059669;color:#fff;border-color:#047857;}.ba:hover{background:#047857;}
+.bv{background:#7c3aed;color:#fff;border-color:#6d28d9;}.bv:hover{background:#6d28d9;}
+.bo{background:#d97706;color:#fff;border-color:#b45309;}.bo:hover{background:#b45309;}
+.bk{background:#1e3a5f;color:#fff;border-color:#1e3a5f;}.bk:hover{background:#243f6a;}
+.wrap{padding:16px 20px 40px;}
+.card{background:#fff;border:1px solid #dde0e6;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.tscroll{overflow-x:auto;}
+table{border-collapse:collapse;width:100%;min-width:720px;}
+thead th{background:#1e3a5f;color:#fff;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;text-align:center;border-right:1px solid rgba(255,255,255,.1);}
+thead tr.h2 th{background:#243f6a;color:rgba(255,255,255,.65);font-size:10px;padding:5px 12px;border-bottom:2px solid rgba(255,255,255,.18);}
+th.tsem{width:100px;}th.tact{width:64px;}
+td{padding:0 10px;height:38px;border-bottom:1px solid #eef0f4;border-right:1px solid #eef0f4;vertical-align:middle;}
+tbody tr:nth-child(odd) td{background:#fff;}
+tbody tr:nth-child(even) td{background:#f8f9fb;}
+tbody tr:hover td{background:#eff6ff !important;}
+tbody tr.cur td{background:#eff6ff !important;}
+tbody tr.cur td.tsem{background:#1d4ed8 !important;color:#fff !important;}
+td.tsem{text-align:center;font-weight:700;color:#1e3a5f;border-right:2px solid #dce3ee;background:#f0f4fb !important;line-height:1.5;}
+td.tsem .wnum{font-size:13px;font-weight:800;display:block;}
+td.tsem .wdate{font-size:10px;font-weight:400;color:#888;display:block;}
+.chip{display:inline-block;padding:2px 9px;border-radius:3px;font-size:12px;white-space:nowrap;}
+.co{background:#dbeafe;color:#1e40af;}.cb{background:#fef9c3;color:#854d0e;}
+.mt{color:#ccc;font-size:11px;}
+td.act{text-align:center;border-left:1px solid #eee;background:#fafafa !important;}
+.ib{background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:3px;}
+.ib:hover{background:#eee;}
+.foot{padding:10px 20px;border-top:1px solid #eee;font-size:12px;color:#888;}
+.estate{text-align:center;padding:60px 20px;color:#aaa;}
+.estate p{font-size:14px;margin-bottom:6px;color:#888;}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;}
+.ov.on{display:flex;}
+.modal{background:#fff;border-radius:8px;width:560px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2);}
+.modal.sm{width:400px;}
+.mh{padding:14px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;}
+.mh h2{font-size:15px;font-weight:600;color:#1e3a5f;}
+.mb{padding:16px 20px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;}
+.fg{display:flex;flex-direction:column;gap:3px;}
+.fg label{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.4px;}
+.fg select,.fg input{width:100%;height:32px;font:inherit;border:1px solid #ccc;border-radius:4px;padding:0 8px;background:#fff;outline:none;}
+.fg select:focus,.fg input:focus{border-color:#2563eb;}
+.fg .hint{font-size:11px;color:#2563eb;margin-top:2px;min-height:14px;}
+.msec{grid-column:1/-1;font-size:11px;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.6px;padding-top:12px;border-top:1px solid #eee;}
+.msec:first-child{border-top:none;padding-top:0;}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.ainfo{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:10px 14px;font-size:12px;color:#166534;margin-bottom:14px;line-height:1.8;}
+.arow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.arow label{font-size:13px;color:#333;}
+.arow input[type=number]{width:70px;height:30px;font:inherit;border:1px solid #ccc;border-radius:4px;padding:0 8px;outline:none;}
+.ptable{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.ptable th{background:#1e3a5f;color:#fff;padding:6px 8px;text-align:center;font-size:10px;text-transform:uppercase;}
+.ptable td{padding:6px 8px;border-bottom:1px solid #eee;text-align:center;}
+.ptable tr:nth-child(odd) td{background:#f8f9fb;}
+.po{color:#1e40af;font-weight:600;}.pb{color:#854d0e;}
+.rtable{width:100%;border-collapse:collapse;font-size:13px;}
+.rtable th{background:#1e3a5f;color:#fff;padding:7px 12px;font-size:11px;text-transform:uppercase;}
+.rtable th:first-child{text-align:left;}
+.rtable td{padding:9px 12px;border-bottom:1px solid #eee;text-align:center;}
+.rtable td:first-child{text-align:left;font-weight:600;color:#1e3a5f;}
+.rtable tr:nth-child(even) td{background:#f8f9fb;}
+.ptbl{width:100%;border-collapse:collapse;font-size:13px;}
+.ptbl th{background:#f8f9fb;border-bottom:2px solid #eee;padding:8px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;color:#555;}
+.ptbl td{padding:8px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+.ptbl tr:hover td{background:#f8f9fb;}
+.lbox{background:#fff;border-radius:8px;padding:32px 36px;width:320px;box-shadow:0 8px 32px rgba(0,0,0,.15);}
+.lbox h2{font-size:17px;font-weight:700;color:#1e3a5f;margin-bottom:4px;}
+.lbox p{font-size:12px;color:#888;margin-bottom:20px;}
+.lf{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.lf label{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.4px;}
+.lf input{height:36px;font:inherit;border:1px solid #ccc;border-radius:4px;padding:0 10px;outline:none;}
+.lf input:focus{border-color:#2563eb;}
+.lerr{font-size:12px;color:#dc2626;min-height:16px;margin-bottom:8px;}
+.lbtn{width:100%;height:36px;background:#2563eb;color:#fff;border:none;border-radius:4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.lbtn:hover{background:#1d4ed8;}
+#toast{position:fixed;bottom:24px;right:24px;background:#1e3a5f;color:#fff;padding:10px 18px;border-radius:5px;font-size:13px;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:all .25s;z-index:999;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<header><h1>Calendario de Roles</h1></header>
+
+<div class="bar">
+  <input type="text" id="q" placeholder="Buscar nombre..." oninput="APP.render()">
+  <div class="sep"></div>
+  <button class="btn bp" id="btnAdd" onclick="APP.openAdd()" style="display:none">+ Nueva semana</button>
+  <button class="btn bv" id="btnCur" onclick="APP.openCurWeek()" style="display:none">Semana actual</button>
+  <button class="btn ba" id="btnAuto" onclick="APP.openAuto()" style="display:none">Asignacion automatica</button>
+  <button class="btn bo" id="btnPeople" onclick="APP.openPeople()" style="display:none">&#128101; Colaboradores</button>
+  <div class="sep"></div>
+  <button class="btn bg" onclick="APP.doPrint()">Imprimir</button>
+  <button class="btn bk" id="btnLogin" onclick="APP.showLogin()">&#128274; Admin</button>
+  <button class="btn bg" id="btnLogout" onclick="APP.doLogout()" style="display:none">Salir</button>
+  <span id="adminBadge" style="display:none;font-size:11px;background:#059669;color:#fff;padding:3px 10px;border-radius:12px;font-weight:600;">&#10003; Admin</span>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="tscroll">
+      <table id="mainTable">
+        <thead>
+          <tr class="h1">
+            <th class="tsem" rowspan="2">SEMANA</th>
+            <th colspan="2" style="position:relative;">
+              <span>&#128231; Mails <span style="font-size:9px;opacity:.65;font-weight:400;">(rotacion diaria)</span></span>
+              <div id="mailDayNav" style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;vertical-align:middle;">
+                <button onclick="APP.changeDay(-1)" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:3px;cursor:pointer;font-size:11px;padding:1px 6px;line-height:1.4;">&#8592;</button>
+                <span id="mailDayLabel" style="font-size:10px;opacity:.8;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap;"></span>
+                <button onclick="APP.changeDay(1)" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:3px;cursor:pointer;font-size:11px;padding:1px 6px;line-height:1.4;">&#8594;</button>
+                <button onclick="APP.goToday()" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:3px;cursor:pointer;font-size:10px;padding:1px 6px;line-height:1.4;">Hoy</button>
+              </div>
+            </th>
+            <th colspan="2">Daily / Agile</th>
+            <th colspan="2">Supervisor</th>
+            <th colspan="2">Reversibles y JIRAs</th>
+            <th class="tact" id="thAct" rowspan="2" style="display:none"></th>
+          </tr>
+          <tr class="h2">
+            <th>Owner</th><th>Backup</th>
+            <th>Owner</th><th>Backup</th>
+            <th>Owner</th><th>Backup</th>
+            <th>Owner</th><th>Backup</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <div class="estate" id="estate">
+        <p>No hay semanas registradas</p>
+        <small id="eHint" style="font-size:12px;">Inicia sesion como Admin para agregar semanas</small>
+      </div>
+    </div>
+    <div class="foot" id="foot" style="display:none"><span id="fs"></span></div>
+<!-- LOGIN -->
+<div class="ov" id="ovLogin">
+  <div class="lbox">
+    <h2>&#128274; Administrador</h2>
+    <p>Ingresa la contrasena para continuar</p>
+    <div class="lf">
+      <label>Contrasena</label>
+      <input type="password" id="lpass" placeholder="Contrasena">
+    </div>
+    <div class="lerr" id="lerr"></div>
+    <button class="lbtn" id="lbtn">Entrar</button>
+    <div style="text-align:center;margin-top:12px;">
+      <button onclick="APP.hideM('ovLogin')" style="background:none;border:none;color:#888;font:inherit;font-size:12px;cursor:pointer;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL nueva semana -->
+<div class="ov" id="ov1"><div class="modal">
+  <div class="mh"><h2 id="mt1">Nueva semana</h2><button class="ib" onclick="APP.hideM('ov1')">&#10005;</button></div>
+  <div class="mb">
+    <div class="g2">
+      <div class="msec">Semana del calendario</div>
+      <div class="fg"><label>Num. semana</label><input type="number" id="fwn" min="1" max="53"><span class="hint" id="fwnHint"></span></div>
+      <div class="fg"><label>Ano</label><input type="number" id="fyr" min="2024" max="2099" value="2026"></div>
+      <div class="msec">Mails</div>
+      <div class="fg"><label>Owner</label><select id="f0"></select></div>
+      <div class="fg"><label>Backup</label><select id="f1"></select></div>
+      <div class="msec">Daily / Agile</div>
+      <div class="fg"><label>Owner</label><select id="f2"></select></div>
+      <div class="fg"><label>Backup</label><select id="f3"></select></div>
+      <div class="msec">Supervisor</div>
+      <div class="fg"><label>Owner</label><select id="f4"></select></div>
+      <div class="fg"><label>Backup</label><select id="f5"></select></div>
+      <div class="msec">Reversibles y JIRAs</div>
+      <div class="fg"><label>Owner</label><select id="f6"></select></div>
+      <div class="fg"><label>Backup</label><select id="f7"></select></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn bg" onclick="APP.hideM('ov1')">Cancelar</button>
+      <button class="btn bp" onclick="APP.saveWeek()">Guardar</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- MODAL semana actual -->
+<div class="ov" id="ov2"><div class="modal sm">
+  <div class="mh"><h2 id="mt2">Semana actual</h2><button class="ib" onclick="APP.hideM('ov2')">&#10005;</button></div>
+  <div class="mb"><div id="cwContent"></div><div class="mfoot" id="cwFoot"></div></div>
+</div></div>
+
+<!-- MODAL auto -->
+<div class="ov" id="ov3"><div class="modal">
+  <div class="mh"><h2>Asignacion automatica</h2><button class="ib" onclick="APP.hideM('ov3')">&#10005;</button></div>
+  <div class="mb">
+    <div id="as1">
+      <div class="ainfo">
+        &#10003; Owner y Backup siempre son personas distintas.<br>
+        &#10003; Se prioriza quien lleva mas semanas sin ese rol.<br>
+        &#10003; Nadie aparece dos veces en la misma semana.<br>
+        &#10003; Sigue el calendario oficial ISO del ano.
+      </div>
+      <div class="arow"><label>Semanas a generar:</label>
+        <input type="number" id="aqty" value="4" min="1" max="104">
+      </div>
+      <p id="aHint" style="font-size:11px;color:#2563eb;min-height:16px;margin-bottom:4px;"></p>
+      <div class="mfoot">
+        <button class="btn bg" onclick="APP.hideM('ov3')">Cancelar</button>
+        <button class="btn ba" onclick="APP.previewAuto()">Ver vista previa</button>
+      </div>
+    </div>
+    <div id="as2" style="display:none">
+      <div id="aPrev"></div>
+      <div class="mfoot">
+        <button class="btn bg" onclick="APP.backAuto()">&#8592; Volver</button>
+        <button class="btn ba" onclick="APP.confirmAuto()">Agregar al calendario</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- MODAL colaboradores -->
+<div class="ov" id="ov4"><div class="modal" style="width:600px">
+  <div class="mh"><h2>&#128101; Colaboradores</h2><button class="ib" onclick="APP.hideM('ov4')">&#10005;</button></div>
+  <div class="mb">
+    <div class="ainfo">Los colaboradores aqui registrados aparecen en los selectores al asignar roles.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;align-items:flex-end;flex-wrap:wrap;">
+      <div class="fg" style="flex:1;min-width:110px;">
+        <label>Clave (sin espacios)</label>
+        <input type="text" id="pKey" placeholder="ej. Juan" style="width:100%;height:32px;font:inherit;border:1px solid #ccc;border-radius:4px;padding:0 8px;outline:none;">
+      </div>
+      <div class="fg" style="flex:2;min-width:170px;">
+        <label>Nombre completo</label>
+        <input type="text" id="pName" placeholder="ej. Juan Carlos Lopez" style="width:100%;height:32px;font:inherit;border:1px solid #ccc;border-radius:4px;padding:0 8px;outline:none;">
+      </div>
+      <button class="btn bp" onclick="APP.addPerson()">+ Agregar</button>
+    </div>
+    <div id="peopleErr" style="font-size:12px;color:#dc2626;min-height:16px;margin-bottom:6px;"></div>
+    <div style="max-height:360px;overflow-y:auto;border:1px solid #eee;border-radius:6px;">
+      <table class="ptbl">
+        <thead><tr><th>#</th><th>Clave</th><th>Nombre</th><th>Accion</th></tr></thead>
+        <tbody id="peopleTb"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:#888;" id="peopleCount"></div>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+var APP = (function(){
+  var MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var ADMIN_PASS = 'Admin2026!';
+  var isAdmin = false;
+  var editIdx = null;
+  var pending = [];
+  var curEntry = null;
+
+  // PEOPLE
+  var PKEY = 'rolcal_people_v2';
+  var DEFAULT_PEOPLE = [
+    {id:1,key:'Arianna',name:'Arianna Amador'},{id:2,key:'Araceli',name:'Araceli Rodriguez'},
+    {id:3,key:'Cynthia',name:'Cynthia Mendez'},{id:4,key:'Elena',name:'Elena Martinez'},
+    {id:5,key:'Blas',name:'Blas Soto'},{id:6,key:'Guillermo',name:'Guillermo Ramirez'},
+    {id:7,key:'Alberto',name:'Alberto Carrillo'},{id:8,key:'Morin',name:'Juan C. Morin'},
+    {id:9,key:'Benjamin',name:'Benjamin Sanchez'},{id:10,key:'Angel',name:'Angel Martinez'},
+    {id:11,key:'Alessander',name:'Alessander Hdz'},{id:12,key:'Carlitos',name:'Carlos Navarro'},
+    {id:13,key:'Isabel',name:'Maria Isabel Elias'},{id:14,key:'Naivi',name:'Naivi Frausto'},
+    {id:15,key:'Gabriel',name:'Gabriel Abel'},{id:16,key:'Sanita',name:'Sanita Juarez'},
+    {id:17,key:'Ana',name:'Ana Rodriguez'},{id:18,key:'Paty',name:'Patricia Rocha'},
+    {id:19,key:'Luis',name:'Luis Ricardo'},{id:20,key:'Arely',name:'Arely Rodriguez'},
+    {id:21,key:'Eli',name:'Elizabeth Olivares'},{id:22,key:'Dani',name:'Daniela Martinez'},
+    {id:23,key:'Adrian',name:'Adrian Sanchez'},{id:24,key:'Alondra',name:'Alondra Guzman'},
+    {id:25,key:'Silvia',name:'Silvia Rodriguez'},{id:26,key:'Memo',name:'Genaro Garcia'},
+    {id:27,key:'Kondo',name:'Alfredo Kondo'}
+  ];
+  function loadPeople(){try{var r=localStorage.getItem(PKEY);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_PEOPLE));}
+  function savePeople(){try{localStorage.setItem(PKEY,JSON.stringify(PEOPLE));}catch(e){}}
+  var PEOPLE = loadPeople();
+
+  // WEEKS
+  var WKEY = 'rolcal_weeks_v2';
+  function loadWeeks(){try{var r=localStorage.getItem(WKEY);if(r)return JSON.parse(r);}catch(e){}return[];}
+  function saveWeeks(){try{localStorage.setItem(WKEY,JSON.stringify(WEEKS));}catch(e){}}
+  var WEEKS = loadWeeks();
+
+  // ISO
+  function isoWeekStart(y,w){var j=new Date(y,0,4);var d=j.getDay()||7;var m=new Date(j);m.setDate(j.getDate()-(d-1)+(w-1)*7);return m;}
+  function isoWeekOf(date){var d=new Date(date);d.setHours(12,0,0,0);d.setDate(d.getDate()+4-(d.getDay()||7));var y=d.getFullYear();var j=new Date(y,0,1);return{week:Math.ceil(((d-j)/86400000+1)/7),year:y};}
+  function isoWeeksInYear(y){return isoWeekOf(new Date(y,11,28)).week;}
+  function nextW(w,yr){return w<isoWeeksInYear(yr)?{week:w+1,year:yr}:{week:1,year:yr+1};}
+  function toISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function fmtR(iso){if(!iso)return'';var s=new Date(iso+'T12:00:00'),e=new Date(s);e.setDate(e.getDate()+6);if(s.getMonth()===e.getMonth())return s.getDate()+'-'+e.getDate()+' '+MONTHS[s.getMonth()];return s.getDate()+' '+MONTHS[s.getMonth()]+' - '+e.getDate()+' '+MONTHS[e.getMonth()];}
+  function fmtH(w,yr){var s=isoWeekStart(yr,w),e=new Date(s);e.setDate(s.getDate()+6);return s.getDate()+' '+MONTHS[s.getMonth()]+' - '+e.getDate()+' '+MONTHS[e.getMonth()]+' '+yr;}
+  function getAI(){var now=new Date();now.setHours(0,0,0,0);var b=-1;for(var i=0;i<WEEKS.length;i++){if(WEEKS[i].d&&new Date(WEEKS[i].d+'T00:00:00')<=now)b=i;}return b;}
+  function suggestNext(){if(!WEEKS.length){var iw=isoWeekOf(new Date());return{week:iw.week,year:iw.year};}var l=WEEKS[WEEKS.length-1];return nextW(l.s,l.yr);}
+  function sn(k){var p=PEOPLE.find(function(x){return x.key===k;});if(!p)return k||'';return p.name.split(' ').slice(0,2).join(' ');}
+
+  // MODAL
+  function showM(id){document.getElementById(id).classList.add('on');}
+  function hideM(id){document.getElementById(id).classList.remove('on');}
+
+  // AUTH
+  function showLogin(){
+    document.getElementById('lpass').value='';
+    document.getElementById('lerr').textContent='';
+    showM('ovLogin');
+    setTimeout(function(){document.getElementById('lpass').focus();},150);
+  }
+  function doLogin(){
+    var p=document.getElementById('lpass').value;
+    if(p===ADMIN_PASS){
+      hideM('ovLogin');setAdmin(true);toast('Sesion iniciada.');
+    } else {
+      document.getElementById('lerr').textContent='Contrasena incorrecta.';
+    }
+  }
+  function doLogout(){setAdmin(false);toast('Sesion cerrada.');}
+  function setAdmin(v){
+    isAdmin=v;
+    var adminIds=['btnAdd','btnCur','btnAuto','btnPeople','thAct'];
+    adminIds.forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=v?'':'none';});
+    document.getElementById('btnLogin').style.display=v?'none':'';
+    document.getElementById('btnLogout').style.display=v?'':'none';
+    document.getElementById('adminBadge').style.display=v?'':'none';
+    document.getElementById('eHint').textContent=v?'Usa los botones para agregar semanas':'Inicia sesion como Admin para agregar semanas';
+    render();
+    renderDailyMails();
+  }
+
+  // RENDER
+  function render(){
+    var q=document.getElementById('q').value.toLowerCase().trim();
+    var tb=document.getElementById('tb');tb.innerHTML='';
+    var ai=getAI(),cnt=0;
+    WEEKS.forEach(function(d,i){
+      if(q&&!d.r.some(function(k){return k&&sn(k).toLowerCase().indexOf(q)!==-1;}))return;
+      var tr=document.createElement('tr');
+      if(i===ai)tr.className='cur';
+      var rng=fmtR(d.d);
+      var h='<td class="tsem"><span class="wnum">Sem '+d.s+' &middot; '+d.yr+'</span>'+(rng?'<span class="wdate">'+rng+'</span>':'')+'</td>';
+      d.r.forEach(function(k,c2){
+        var isO=c2%2===0;
+        var val=k;
+        if(c2===0||c2===1){
+          // Mail cols: always show daily assignment for active week, dash for others
+          if(i===ai){
+            var da=getDailyAssignment(currentDailyDate);
+            val=c2===0?da.ownerKey:da.backupKey;
+          } else {
+            // show the 5 people rotating that week (just show Mon assignment as reference)
+            var wMon=new Date(d.d+'T12:00:00');
+            var wdow=wMon.getDay()||7; wMon.setDate(wMon.getDate()-(wdow-1));
+            var wDa=getDailyAssignment(wMon);
+            val=c2===0?wDa.ownerKey:wDa.backupKey;
+          }
+        }
+        h+='<td>'+(val?'<span class="chip '+(isO?'co':'cb')+'" title="'+(PEOPLE.find(function(p){return p.key===val;})||{name:val}).name+'">'+sn(val)+'</span>':'<span class="mt">&#8635;</span>')+'</td>';
+      });
+      if(isAdmin){var ii=i;h+='<td class="act"><button class="ib" onclick="APP.openEdit('+ii+')">&#9998;</button> <button class="ib" onclick="APP.delWeek('+ii+')">&#10006;</button></td>';}
+      tr.innerHTML=h;tb.appendChild(tr);cnt++;
+    });
+    var em=document.getElementById('estate'),ft=document.getElementById('foot'),th=document.getElementById('mainTable').querySelector('thead');
+    if(cnt===0){em.style.display='';ft.style.display='none';th.style.display='none';}
+    else{em.style.display='none';ft.style.display='';th.style.display='';document.getElementById('fs').textContent=cnt+' semana'+(cnt!==1?'s':'')+' - '+PEOPLE.length+' colaboradores - 4 categorias';}
+    var ai2=getAI();
+    var curPill=document.getElementById('curPill');
+    if(curPill){if(ai2>=0){curPill.textContent='Sem '+WEEKS[ai2].s+' activa';curPill.style.display='';}else{curPill.style.display='none';}}
+  }
+
+  // FORM WEEK
+  function fillSels(v){
+    for(var i=0;i<8;i++){
+      var sel=document.getElementById('f'+i);
+      sel.innerHTML='<option value="">- vacio -</option>'+PEOPLE.map(function(p){return'<option value="'+p.key+'"'+(v&&v[i]===p.key?' selected':'')+'>'+p.name.split(' ').slice(0,2).join(' ')+'</option>';}).join('');
+    }
+  }
+  function updateHint(){
+    var w=parseInt(document.getElementById('fwn').value),yr=parseInt(document.getElementById('fyr').value)||2026;
+    document.getElementById('fwnHint').textContent=(w&&w>=1&&w<=53)?fmtH(w,yr):'';
+  }
+  function openAdd(){
+    editIdx=null;document.getElementById('mt1').textContent='Nueva semana';
+    var n=suggestNext();document.getElementById('fwn').value=n.week;document.getElementById('fyr').value=n.year;
+    updateHint();fillSels(null);showM('ov1');
+  }
+  function openEdit(idx){
+    editIdx=idx;var d=WEEKS[idx];
+    document.getElementById('mt1').textContent='Editar semana '+d.s;
+    document.getElementById('fwn').value=d.s;document.getElementById('fyr').value=d.yr;
+    updateHint();fillSels(d.r);showM('ov1');
+  }
+  function saveWeek(){
+    var w=parseInt(document.getElementById('fwn').value),yr=parseInt(document.getElementById('fyr').value)||2026;
+    if(!w||w<1||w>53){toast('Numero de semana invalido.');return;}
+    var r=[];for(var i=0;i<8;i++)r.push(document.getElementById('f'+i).value);
+    var e={s:w,yr:yr,d:toISO(isoWeekStart(yr,w)),r:r};
+    if(editIdx!==null){WEEKS[editIdx]=e;}
+    else{if(WEEKS.find(function(x){return x.s===w&&x.yr===yr;})){toast('Esa semana ya existe.');return;}WEEKS.push(e);WEEKS.sort(function(a,b){return a.yr!==b.yr?a.yr-b.yr:a.s-b.s;});}
+    saveWeeks();hideM('ov1');render();toast('Semana '+w+' ('+yr+') guardada.');
+  }
+  function delWeek(idx){WEEKS.splice(idx,1);saveWeeks();render();toast('Semana eliminada.');}
+
+  // SEMANA ACTUAL
+  function bRT(r){
+    var cL=['Mails','Daily / Agile','Supervisor','Reversibles y JIRAs'];
+    var h='<table class="rtable"><thead><tr><th>Rol</th><th>Owner</th><th>Backup</th></tr></thead><tbody>';
+    for(var c=0;c<4;c++){h+='<tr><td>'+cL[c]+'</td><td><span class="chip co">'+(r[c*2]?sn(r[c*2]):'-')+'</span></td><td><span class="chip cb">'+(r[c*2+1]?sn(r[c*2+1]):'-')+'</span></td></tr>';}
+    return h+'</tbody></table>';
+  }
+  function openCurWeek(){
+    var iw=isoWeekOf(new Date()),cW=iw.week,cY=iw.year;
+    document.getElementById('mt2').textContent='Semana '+cW+' - '+cY+' ('+fmtH(cW,cY)+')';
+    var ex=WEEKS.find(function(d){return d.s===cW&&d.yr===cY;});
+    var html,foot;
+    if(ex){html='<p style="font-size:12px;color:#059669;margin-bottom:10px;font-weight:600;">Esta semana ya esta registrada.</p>'+bRT(ex.r);foot='<button class="btn bg" onclick="APP.hideM(\'ov2\')">Cerrar</button>';}
+    else{var cWDate=isoWeekStart(cY,cW);curEntry={s:cW,yr:cY,d:toISO(cWDate),r:autoRow([],cWDate)};html='<p style="font-size:12px;color:#555;margin-bottom:10px;">Asignacion generada para esta semana:</p>'+bRT(curEntry.r);foot='<button class="btn bg" onclick="APP.hideM(\'ov2\')">Cancelar</button><button class="btn bv" onclick="APP.addCurWeek()">Agregar al calendario</button>';}
+    document.getElementById('cwContent').innerHTML=html;document.getElementById('cwFoot').innerHTML=foot;showM('ov2');
+  }
+  function addCurWeek(){
+    if(!curEntry)return;
+    WEEKS.push(curEntry);WEEKS.sort(function(a,b){return a.yr!==b.yr?a.yr-b.yr:a.s-b.s;});
+    saveWeeks();hideM('ov2');render();toast('Semana '+curEntry.s+' agregada.');curEntry=null;
+  }
+
+  // AUTO
+  function shuffle(a){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=x[i];x[i]=x[j];x[j]=t;}return x;}
+  function bC(rows){var c=[];for(var s=0;s<8;s++){var m={};PEOPLE.forEach(function(p){m[p.key]=0;});c.push(m);}rows.forEach(function(row){row.forEach(function(k,s){if(k&&c[s][k]!==undefined)c[s][k]++;});});return c;}
+  function pL(c,slot,used){var min=Infinity,tied=[];PEOPLE.forEach(function(p){var k=p.key;if(used[k])return;var v=c[slot][k];if(v<min){min=v;tied=[k];}else if(v===min)tied.push(k);});return tied.length?shuffle(tied)[0]:'';}
+  function autoRow(extra, weekDate){
+    var rows=WEEKS.map(function(d){return d.r;}).concat(extra);
+    var cnt=bC(rows);
+    var row=[];
+    var used={};
+
+    // Get the 5 mail people for this week (Mon-Fri)
+    // Find the Monday of the target week to compute daily assignments
+    var mailPeopleThisWeek={};
+    if(!weekDate) weekDate=new Date();
+    // Find monday of the week
+    var wd=new Date(weekDate);
+    wd.setHours(0,0,0,0);
+    var dow=wd.getDay()||7;
+    wd.setDate(wd.getDate()-(dow-1)); // Monday
+    for(var di=0;di<5;di++){
+      var dayD=new Date(wd);
+      dayD.setDate(wd.getDate()+di);
+      var da=getDailyAssignment(dayD);
+      if(da.ownerKey)  mailPeopleThisWeek[da.ownerKey]=true;
+      if(da.backupKey) mailPeopleThisWeek[da.backupKey]=true;
+    }
+
+    for(var cat=0;cat<4;cat++){
+      var oSlot=cat*2, bSlot=cat*2+1;
+
+      if(cat===0){
+        // Mails: leave empty - handled by daily rotation
+        row.push(''); row.push('');
+      } else {
+        // Other roles: exclude mail people from this week
+        var oUsed=Object.assign({},used);
+        // add mail people to exclusion for non-mail roles
+        Object.keys(mailPeopleThisWeek).forEach(function(k){oUsed[k]=true;});
+        var o=pL(cnt,oSlot,oUsed);
+        row.push(o);used[o]=true;cnt[oSlot][o]++;
+
+        var bUsed=Object.assign({},used);
+        Object.keys(mailPeopleThisWeek).forEach(function(k){bUsed[k]=true;});
+        var b=pL(cnt,bSlot,bUsed);
+        row.push(b);used[b]=true;cnt[bSlot][b]++;
+      }
+    }
+    return row;
+  }
+  function openAuto(){var n=suggestNext();document.getElementById('aqty').value=4;document.getElementById('aHint').textContent='Empezando Sem '+n.week+' - '+n.year+' ('+fmtH(n.week,n.year)+')';document.getElementById('as1').style.display='';document.getElementById('as2').style.display='none';pending=[];showM('ov3');}
+  function backAuto(){document.getElementById('as1').style.display='';document.getElementById('as2').style.display='none';pending=[];}
+  function previewAuto(){
+    var qty=Math.max(1,parseInt(document.getElementById('aqty').value)||1);
+    pending=[];var n=suggestNext(),cW=n.week,cY=n.year,gR=[];
+    for(var w=0;w<qty;w++){var wDate=isoWeekStart(cY,cW);var row=autoRow(gR,wDate);pending.push({s:cW,yr:cY,d:toISO(wDate),r:row});gR.push(row);var nx=nextW(cW,cY);cW=nx.week;cY=nx.year;}
+    var cL=['Mails','Daily','Supervisor','Reversibles'];
+    var html='<p style="font-size:12px;color:#555;margin-bottom:8px;">Se agregaran <strong>'+qty+'</strong> semana(s):</p><div style="overflow-x:auto"><table class="ptable"><thead><tr><th>Sem</th><th>Fechas</th>';
+    cL.forEach(function(c){html+='<th>'+c+' O</th><th>'+c+' B</th>';});html+='</tr></thead><tbody>';
+    pending.forEach(function(pw){html+='<tr><td><strong>'+pw.s+'</strong><br><small>'+pw.yr+'</small></td><td style="white-space:nowrap">'+fmtR(pw.d)+'</td>';pw.r.forEach(function(k,c){html+='<td class="'+(c%2===0?'po':'pb')+'">'+(k?sn(k):'-')+'</td>';});html+='</tr>';});
+    html+='</tbody></table></div>';
+    document.getElementById('aPrev').innerHTML=html;document.getElementById('as1').style.display='none';document.getElementById('as2').style.display='';
+  }
+  function confirmAuto(){if(!pending.length)return;pending.forEach(function(e){WEEKS.push(e);});WEEKS.sort(function(a,b){return a.yr!==b.yr?a.yr-b.yr:a.s-b.s;});saveWeeks();hideM('ov3');render();toast(pending.length+' semana(s) agregadas.');pending=[];}
+
+  // PEOPLE
+  function openPeople(){renderPT();document.getElementById('pKey').value='';document.getElementById('pName').value='';document.getElementById('peopleErr').textContent='';showM('ov4');}
+  function renderPT(){
+    var tb=document.getElementById('peopleTb');tb.innerHTML='';
+    PEOPLE.forEach(function(p,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td style="padding:7px 12px;color:#888;font-size:12px;">'+(i+1)+'</td>'
+        +'<td style="padding:7px 12px;"><code style="background:#f0f0f0;padding:1px 7px;border-radius:3px;font-size:11px;">'+p.key+'</code></td>'
+        +'<td style="padding:7px 12px;" id="pn_'+p.id+'">'+p.name+'</td>'
+        +'<td style="padding:7px 12px;text-align:center;"><button class="ib" onclick="APP.editPN('+p.id+')" title="Editar">&#9998;</button> <button class="ib" onclick="APP.removeP('+p.id+')" title="Eliminar" style="color:#dc2626;">&#10006;</button></td>';
+      tb.appendChild(tr);
+    });
+    if(!PEOPLE.length)tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:#aaa;padding:24px;">Sin colaboradores</td></tr>';
+    document.getElementById('peopleCount').textContent=PEOPLE.length+' colaborador'+(PEOPLE.length!==1?'es':'');
+  }
+  function addPerson(){
+    var key=document.getElementById('pKey').value.trim();
+    var name=document.getElementById('pName').value.trim();
+    document.getElementById('peopleErr').textContent='';
+    if(!key||!name){document.getElementById('peopleErr').textContent='Clave y nombre son requeridos.';return;}
+    if(key.indexOf(' ')!==-1){document.getElementById('peopleErr').textContent='La clave no debe tener espacios.';return;}
+    if(PEOPLE.find(function(p){return p.key===key;})){document.getElementById('peopleErr').textContent='Esa clave ya existe.';return;}
+    PEOPLE.push({id:Date.now(),key:key,name:name});
+    savePeople();document.getElementById('pKey').value='';document.getElementById('pName').value='';
+    renderPT();toast('"'+name+'" agregado.');
+  }
+  function editPN(id){
+    var p=PEOPLE.find(function(x){return x.id===id;});if(!p)return;
+    var el=document.getElementById('pn_'+id);if(!el)return;
+    el.innerHTML='<input type="text" value="'+p.name+'" id="pe_'+id+'" style="font:inherit;font-size:13px;border:1px solid #2563eb;border-radius:4px;padding:2px 8px;width:180px;outline:none;"> <button class="btn bp" style="height:26px;padding:0 10px;font-size:12px;" onclick="APP.savePN('+id+')">OK</button>';
+    var inp=document.getElementById('pe_'+id);inp.focus();
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')APP.savePN(id);});
+  }
+  function savePN(id){
+    var inp=document.getElementById('pe_'+id);if(!inp)return;
+    var name=inp.value.trim();if(!name)return;
+    var p=PEOPLE.find(function(x){return x.id===id;});
+    if(p){p.name=name;savePeople();renderPT();toast('Nombre actualizado.');}
+  }
+  function removeP(id){
+    var p=PEOPLE.find(function(x){return x.id===id;});if(!p)return;
+    PEOPLE.splice(PEOPLE.indexOf(p),1);savePeople();renderPT();toast('"'+p.name+'" eliminado.');
+  }
+
+  // PRINT
+  function doPrint(){
+    if(!WEEKS.length){toast('No hay semanas para imprimir.');return;}
+    var catL=['Mails','Daily / Agile','Supervisor','Reversibles y JIRAs'];
+    var fecha=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+    var ai=getAI();
+    var DAYS=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+    var MON=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+    // Build all weeks HTML
+    var weeksHtml='';
+    WEEKS.forEach(function(d,wi){
+      var isActive=(wi===ai);
+      var range=fmtR(d.d);
+      var headerBg=isActive?'#1d4ed8':'#1e3a5f';
+
+      // Build rows for this week
+      var rowsHtml='';
+      for(var cat=0;cat<4;cat++){
+        var oK,bK;
+        if(cat===0){
+          // Mails: show daily rotation for Mon-Fri of this week
+          var wMon=new Date(d.d+'T12:00:00');
+          var wdow=wMon.getDay()||7;
+          wMon.setDate(wMon.getDate()-(wdow-1));
+          var mailRows='';
+          for(var di=0;di<5;di++){
+            var dayD=new Date(wMon);dayD.setDate(wMon.getDate()+di);
+            var da=getDailyAssignment(dayD);
+            var isToday=(dayD.toDateString()===new Date().toDateString());
+            var dayBg=isToday?'#eff6ff':'#fff';
+            var dayLabel=DAYS[dayD.getDay()]+' '+dayD.getDate()+' '+MON[dayD.getMonth()];
+            var oPerson=PEOPLE.find(function(p){return p.key===da.ownerKey;})||{name:da.ownerKey||'-'};
+            var bPerson=PEOPLE.find(function(p){return p.key===da.backupKey;})||{name:da.backupKey||'-'};
+            mailRows+='<tr style="background:'+dayBg+'">'
+              +'<td style="padding:7px 14px;color:#1e3a5f;font-weight:600;border-bottom:1px solid #eee;font-size:12px;">&#128231; Mails</td>'
+              +'<td style="padding:7px 14px;color:#888;font-size:11px;border-bottom:1px solid #eee;">'+dayLabel+(isToday?' <strong style=color:#2563eb>(Hoy)</strong>':'')+'</td>'
+              +'<td style="padding:7px 14px;text-align:center;border-bottom:1px solid #eee;"><span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:3px;font-size:12px;font-weight:600;">'+oPerson.name.split(' ').slice(0,2).join(' ')+'</span></td>'
+              +'<td style="padding:7px 14px;text-align:center;border-bottom:1px solid #eee;"><span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:3px;font-size:12px;">'+bPerson.name.split(' ').slice(0,2).join(' ')+'</span></td>'
+              +'</tr>';
+          }
+          rowsHtml+=mailRows;
+        } else {
+          oK=d.r[cat*2];bK=d.r[cat*2+1];
+          var bg=cat%2===0?'#fff':'#f8f9fb';
+          rowsHtml+='<tr style="background:'+bg+'">'
+            +'<td style="padding:10px 14px;font-weight:600;color:#1e3a5f;border-bottom:1px solid #eee;">'+catL[cat]+'</td>'
+            +'<td style="padding:10px 14px;color:#888;font-size:11px;border-bottom:1px solid #eee;">Semanal</td>'
+            +'<td style="padding:10px 14px;text-align:center;border-bottom:1px solid #eee;"><span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:3px;font-size:12px;font-weight:600;">'+(oK?sn(oK):'-')+'</span></td>'
+            +'<td style="padding:10px 14px;text-align:center;border-bottom:1px solid #eee;"><span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:3px;font-size:12px;">'+(bK?sn(bK):'-')+'</span></td>'
+            +'</tr>';
+        }
+      }
+
+      weeksHtml+='<div style="margin-bottom:20px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;page-break-inside:avoid;">'
+        +'<div style="background:'+headerBg+';color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;">'
+        +'<div>'
+        +'<span style="font-size:15px;font-weight:700;">Semana '+d.s+' &middot; '+d.yr+'</span>'
+        +(isActive?' <span style="background:rgba(255,255,255,.25);font-size:10px;padding:2px 8px;border-radius:10px;margin-left:8px;">ACTIVA</span>':'')
+        +'</div>'
+        +(range?'<span style="font-size:12px;opacity:.75;">'+range+'</span>':'')
+        +'</div>'
+        +'<table style="width:100%;border-collapse:collapse;">'
+        +'<thead><tr>'
+        +'<th style="background:#f8fafc;padding:7px 14px;text-align:left;font-size:10px;text-transform:uppercase;color:#555;border-bottom:1px solid #eee;">Rol</th>'
+        +'<th style="background:#f8fafc;padding:7px 14px;text-align:left;font-size:10px;text-transform:uppercase;color:#555;border-bottom:1px solid #eee;">Periodo</th>'
+        +'<th style="background:#f8fafc;padding:7px 14px;text-align:center;font-size:10px;text-transform:uppercase;color:#1e40af;border-bottom:1px solid #eee;">Owner</th>'
+        +'<th style="background:#f8fafc;padding:7px 14px;text-align:center;font-size:10px;text-transform:uppercase;color:#854d0e;border-bottom:1px solid #eee;">Backup</th>'
+        +'</tr></thead>'
+        +'<tbody>'+rowsHtml+'</tbody></table></div>';
+    });
+
+    var orig=document.body.innerHTML;
+    document.body.innerHTML='<div style="font-family:system-ui,sans-serif;max-width:780px;margin:32px auto;padding:0 20px;">'
+      +'<div style="background:#1e3a5f;color:#fff;padding:20px 24px;border-radius:8px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">'
+      +'<div>'
+      +'<div style="font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Calendario de Roles</div>'
+      +'<div style="font-size:20px;font-weight:700;">Todas las semanas &mdash; '+WEEKS.length+' semana'+(WEEKS.length!==1?'s':'')+'</div>'
+      +'</div>'
+      +'<div style="font-size:11px;opacity:.5;text-align:right;">Generado: '+fecha+'</div>'
+      +'</div>'
+      +weeksHtml
+      +'<div id="pbtns" style="display:flex;gap:10px;justify-content:center;margin-top:24px;">'
+      +'<button onclick="window.print()" style="background:#2563eb;color:#fff;border:none;padding:10px 28px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;">Guardar como PDF</button>'
+      +'<button id="btnVolver" style="background:#fff;color:#444;border:1px solid #ccc;padding:10px 24px;border-radius:6px;font-size:14px;cursor:pointer;">Volver al calendario</button>'
+      +'</div>'
+      +'<style>@media print{#pbtns{display:none!important;}body{margin:0;}}</style>'
+      +'</div>';
+    document.getElementById('btnVolver').onclick=function(){
+      document.body.innerHTML=orig;
+      document.getElementById('q').oninput=function(){APP.render();};
+      APP.render();APP.renderDailyMails();
+    };
+  }
+
+  // TOAST
+  function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';t.style.transform='translateY(0)';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';t.style.transform='translateY(8px)';},3000);}
+
+
+  // ── DAILY MAILS ROTATION ────────────────────────────────────────
+  // Logic: count working days (Mon-Fri) since epoch start, assign pair from cycle
+  // Cycle: pair 0=(P[0],P[1]), pair 1=(P[2],P[3])... rotating through all 27 people
+  // Owner and Backup are always different: use position i and i+1 in shuffled cycle
+  // The cycle order is fixed (deterministic based on people order) so everyone sees same result
+
+  var DAILY_KEY = 'rolcal_daily_v1';
+
+  function loadDailyState(){
+    try{var r=localStorage.getItem(DAILY_KEY);if(r)return JSON.parse(r);}catch(e){}
+    return{cycleOrder:null};
+  }
+  function saveDailyState(s){try{localStorage.setItem(DAILY_KEY,JSON.stringify(s));}catch(e){}}
+
+  // Count working days (Mon-Fri) from a fixed reference date (2026-01-05 = Monday week 2)
+  var DAILY_REF = new Date('2026-01-05T00:00:00');
+
+  function workingDayIndex(date){
+    // returns 0-based index of working days from DAILY_REF
+    var d = new Date(date); d.setHours(0,0,0,0);
+    var ref = new Date(DAILY_REF); ref.setHours(0,0,0,0);
+    var diff = Math.round((d - ref) / 86400000);
+    // count Mon-Fri days
+    var count = 0;
+    var step = diff >= 0 ? 1 : -1;
+    var cur = new Date(ref);
+    for(var i=0; i<Math.abs(diff); i++){
+      cur.setDate(cur.getDate()+step);
+      var dow = cur.getDay();
+      if(dow>=1&&dow<=5) count+=step;
+    }
+    return count;
+  }
+
+  function isWeekend(date){var d=date.getDay();return d===0||d===6;}
+
+  function nearestWorkday(date){
+    var d=new Date(date);
+    while(isWeekend(d)) d.setDate(d.getDate()+1);
+    return d;
+  }
+
+  // Get cycle: pairs of (owner, backup) from people list
+  // Cycle length = ceil(27/2) = 14 pairs (last pair has one person repeated as backup from next)
+  function getDailyCycle(){
+    var state=loadDailyState();
+    if(state.cycleOrder&&state.cycleOrder.length===PEOPLE.length) return state.cycleOrder;
+    // Build cycle order from current people list (stable order)
+    var order=PEOPLE.map(function(p){return p.key;});
+    state.cycleOrder=order;
+    saveDailyState(state);
+    return order;
+  }
+
+  function getDailyAssignment(date){
+    var d=nearestWorkday(new Date(date));
+    var idx=workingDayIndex(d);
+    var cycle=getDailyCycle();
+    var n=cycle.length;
+    // Each day: owner = cycle[pos % n], backup = cycle[(pos+1) % n]
+    var pos=((idx%n)+n)%n;
+    return{
+      ownerKey: cycle[pos],
+      backupKey: cycle[(pos+1)%n],
+      turnNum: pos+1,
+      total: n,
+      date: d
+    };
+  }
+
+  var currentDailyDate = new Date();
+
+  function renderDailyMails(){
+    var a=getDailyAssignment(currentDailyDate);
+    var days=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+    var months2=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    var d=a.date;
+    var isToday=(d.toDateString()===new Date().toDateString());
+    var lbl=document.getElementById('mailDayLabel');
+    if(lbl) lbl.textContent=days[d.getDay()]+' '+d.getDate()+' '+months2[d.getMonth()]+(isToday?' ·Hoy':'');
+    render();
+  }
+
+  function changeDay(dir){
+    currentDailyDate.setDate(currentDailyDate.getDate()+dir);
+    renderDailyMails();
+  }
+  function goToday(){currentDailyDate=new Date();renderDailyMails();}
+
+  // INIT
+  function init(){
+    document.getElementById('fwn').addEventListener('input',updateHint);
+    document.getElementById('fyr').addEventListener('input',updateHint);
+    document.getElementById('lbtn').onclick=doLogin;
+    document.getElementById('lpass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+    ['ov1','ov2','ov3','ov4','ovLogin'].forEach(function(id){
+      document.getElementById(id).addEventListener('click',function(e){if(e.target===this)hideM(id);});
+    });
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')['ov1','ov2','ov3','ov4','ovLogin'].forEach(function(id){hideM(id);});});
+    render();
+    renderDailyMails();
+  }
+
+  return{
+    render:render,showLogin:showLogin,doLogin:doLogin,doLogout:doLogout,
+    showM:showM,hideM:hideM,
+    openAdd:openAdd,openEdit:openEdit,saveWeek:saveWeek,delWeek:delWeek,
+    openCurWeek:openCurWeek,addCurWeek:addCurWeek,
+    openAuto:openAuto,backAuto:backAuto,previewAuto:previewAuto,confirmAuto:confirmAuto,
+    openPeople:openPeople,addPerson:addPerson,editPN:editPN,savePN:savePN,removeP:removeP,
+    doPrint:doPrint,changeDay:changeDay,goToday:goToday,renderDailyMails:renderDailyMails,init:init
+  };
+})();
+
+APP.init();
+</script>
+</body>
+</html>
